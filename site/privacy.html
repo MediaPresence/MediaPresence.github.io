@@ -33,7 +33,7 @@
 <tr><td>アルバムジャケット</td><td>GSMTC thumbnail</td><td>GUI表示</td><td><code>%APPDATA%\MediaPresence\cache\artwork</code>（端末内のみ）</td></tr>
 <tr><td>再生位置 / 総時間 / 状態 / トラック番号</td><td>GSMTC</td><td>進捗表示・一時停止/停止判定</td><td>メモリ + <code>resume.json</code>（任意）</td></tr>
 <tr><td>メディア種別（music / video 等）</td><td>GSMTC</td><td>動画を共有しないための判定のみ</td><td>メモリのみ（履歴には音楽の種別のみ記録）</td></tr>
-<tr><td>Discord Application ID</td><td>ユーザー入力</td><td>IPC handshake（公開ID）</td><td><code>%APPDATA%\MediaPresence\config.json</code></td></tr>
+<tr><td>Discord Application ID</td><td>開発者の公開ID（既定で内蔵）。任意でユーザー入力</td><td>IPC handshake（公開ID。秘密情報なし）</td><td><code>%APPDATA%\MediaPresence\config.json</code></td></tr>
 <tr><td>設定（言語/テーマ/自動起動/更新先リポジトリ等）</td><td>ユーザー入力</td><td>動作設定</td><td>同上</td></tr>
 <tr><td>再生履歴（曲キー/視聴時間）</td><td>GSMTC（音楽のみ）</td><td>履歴・統計表示</td><td><code>history.json</code>（端末内のみ）</td></tr>
 <tr><td>歌詞ファイル</td><td>ユーザーが選択したローカル <code>.lrc</code></td><td>歌詞同期表示</td><td>読み取りのみ（保存はパスのみ）</td></tr>

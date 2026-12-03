@@ -1,18 +1,18 @@
 # 配布方法（GitHub Releases / GitHub Pages）
 
 ## 1. リリース手順（公開者）
-1. `media_presence/__init__.py` の `__version__` を更新（例 `1.2.0`）。**タグと一致させること**
+1. `media_presence/__init__.py` の `__version__` を更新（例 `1.2.1`）。**タグと一致させること**
 2. `CHANGELOG.md` に変更を追記
 3. コミットして **タグを付けて push**:
    ```powershell
    git add -A
-   git commit -m "Release v1.2.0"
-   git tag v1.2.0
+   git commit -m "Release v1.2.1"
+   git tag v1.2.1
    git push origin main --tags
    ```
 4. `.github/workflows/release.yml` が **Windows 上で pytest → タグ/バージョン一致検証 →
    PyInstaller(EXE) → ZIP + SHA-256** を作成し、
-   **GitHub Release に `MediaPresence-v1.2.0-win64.zip` と
+   **GitHub Release に `MediaPresence-v1.2.1-win64.zip` と
    `MediaPresence-v1.2.0-win64.zip.sha256` を添付**します（`generate_release_notes: true`）。
    - 手動実行も可: Actions → `Release (EXE + ZIP)` → **Run workflow**
 
@@ -22,7 +22,8 @@
 - Release には上記 ZIP に加えて **`*.zip.sha256`** も添付（自動更新の検証に必须使用）
 
 ### 秘密情報
-- **リポジトリ/Release に Discord の Application ID・公開キー・secret/token は置かない**
+- **リポジトリ/Release に Discord の公開キー・secret/token は置かない**
+  - Application ID は公開IDなので開発者のものを `config.py` に既定値として含める（問題なし）
 - `config.json` はユーザの `%APPDATA%` にのみ生成
 - GitHub Secrets は不要（Actions は `GITHUB_TOKEN` のみ）
 
@@ -30,7 +31,8 @@
 1. GitHub Releases から `MediaPresence-vX.Y.Z-win64.zip` をダウンロード
 2. 任意のフォルダへ展開 → **`MediaPresence.exe` を実行**
 3. Discord デスクトップを起動
-4. GUI「設定」タブに**各自の Discord Application ID**を入力 → 保存 → 再起動
+4. Application ID は**開発者の公開IDが既定で内蔵**されているので入力不要。
+   独自アプリで表示したい場合のみ「設定」タブに各自の ID を入力 → 保存 → 再起動
    （Developer Portal でアプリ作成。secret/token は不要）
 5. Windows 11 メディアプレーヤーで曲を再生 → Discord に反映
    （**動画/YouTube は既定で共有されません**）
@@ -60,7 +62,8 @@ python -m venv .venv
 ## 5. 配布前チェック
 - [ ] `python -m pytest -q` が全パス
 - [ ] `--check` / `--no-gui` がエラーなし
-- [ ] ID / 公開キー / secret がリポジトリに無い（検索: `157`, `a802`, `secret`, `token`）
+- [ ] 公開キー / secret / token がリポジトリに無い（検索: `a802`, `secret`, `token`）
+      （Application ID は公開IDなので内蔵してよい）
 - [ ] 利用規約 / プライバシーポリシーのURLがページを指す
 - [ ] README のダウンロード導線が Releases を指す
 - [ ] `__version__` とタグ名が一致する

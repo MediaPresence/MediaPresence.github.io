@@ -55,7 +55,8 @@
 ---
 
 ## Discord 設定
-Application ID `<あなたの Discord Application ID>` 等を設定（**公開ID・シークレット不要**）。env `MEDIAPRESENCE_DISCORD_CLIENT_ID`。
+Application ID は**開発者の公開IDが既定で内蔵**されているため設定不要（**公開ID・シークレット不要**）。
+独自アプリで表示したい場合のみ設定タブまたは env `MEDIAPRESENCE_DISCORD_CLIENT_ID` で上書き。
 Rich Presence→Art Assets→`artwork_asset_key`。**ローカルジャケットはDiscord直接表示不可**（アプリ内は必ず表示）。
 
 ## Windows 自動起動
@@ -206,6 +207,6 @@ GSMTC の再生種別が `VIDEO` / `IMAGE` のセッション、およびブラ�
 | Webhook / Last.fm | **外部連携** | マスター＋個別スイッチをON→保存→接続テスト（既定OFF） |
 | 音量 / 再生・停止 | **本体（Windowsメディアプレーヤー）** | MediaPresenceでは操作しません（旧デザイン） |
 
-> **IDは公開リポジトリに置きません。** 各自が Discord Developer Portal で作成した Application ID を
+> **Application ID は開発者の公開IDを内蔵しているので設定不要です。** 独自アプリで表示したい場合のみ、
 > 「設定」タブ、環境変数 `MEDIAPRESENCE_DISCORD_CLIENT_ID`、または
-> `%APPDATA%\MediaPresence\config.json` に設定してください。**secret/token は不要・非保存。**
+> `%APPDATA%\MediaPresence\config.json` に各自の ID を設定してください。**secret/token は不要・非保存。**

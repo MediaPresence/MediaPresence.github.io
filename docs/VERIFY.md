@@ -23,5 +23,5 @@
 4. Windows メディア プレーヤーで曲再生 → Discord プロフィールの `Listening to MediaPresence` を確認
 
 ## 未検証
-README §8 参照。本環境では **実Discordプロフィール描画**（有効Application ID未設定のため）と
+README §8 参照。本環境では **実Discordプロフィール描画**（開発者の公開IDは内蔵済みだが目視確認が必要）と
 **実Windows再起動での自動起動**、**実機の見た目** は最終目視が必要。`client_id` 無しでもアプリはクラッシュしない。

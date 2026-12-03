@@ -42,7 +42,7 @@ def config_path() -> str:
 @dataclass
 class AppConfig:
     # Discord
-    discord_client_id: str = ""           # 公開 Application ID。シークレットは保存しない
+    discord_client_id: str = "1576895177153449995"  # 開発者の公開 Application ID（既定で共有）
     artwork_asset_key: str = ""           # Discord Dev Portal 登録アセット名（任意）
     artwork_enabled: bool = True
     presence_when_stopped: bool = False

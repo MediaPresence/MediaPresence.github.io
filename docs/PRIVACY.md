@@ -26,7 +26,7 @@ Windows GSMTC が動画（`VIDEO` / `IMAGE`）と報告したセッション、�
 | アルバムジャケット | GSMTC thumbnail | GUI表示 | `%APPDATA%\MediaPresence\cache\artwork`（端末内のみ） |
 | 再生位置 / 総時間 / 状態 / トラック番号 | GSMTC | 進捗表示・一時停止/停止判定 | メモリ + `resume.json`（任意） |
 | メディア種別（`music` / `video` 等） | GSMTC | **動画を共有しないための判定のみ** | メモリのみ（履歴には音楽の種別のみ記録） |
-| Discord Application ID | ユーザー入力 | IPC handshake（公開ID） | `%APPDATA%\MediaPresence\config.json` |
+| Discord Application ID | 開発者の公開ID（既定で内蔵）。任意でユーザー入力 | IPC handshake（公開ID。秘密情報なし） | `%APPDATA%\MediaPresence\config.json` |
 | 設定（言語/テーマ/自動起動/更新先リポジトリ等） | ユーザー入力 | 動作設定 | 同上 |
 | 再生履歴（曲キー/視聴時間） | GSMTC（音楽のみ） | 履歴・統計表示 | `%APPDATA%\MediaPresence\history.json`（端末内のみ） |
 | 歌詞ファイル | ユーザーが選択したローカル `.lrc` | 歌詞同期表示 | 読み取りのみ（保存はパスのみ） |

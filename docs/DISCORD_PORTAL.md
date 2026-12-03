@@ -34,7 +34,7 @@ A Windows 11 tray app that reads now-playing music via GSMTC and shows it as Dis
 ---
 
 ## 触らなくてよい / 入れない
-- **アプリID `<あなたの Discord Application ID>`**: **MediaPresence に設定する**（公開ID。保存OK。秘密ではない）。
+- **アプリID（`<あなたの Discord Application ID>`）**: MediaPresence には**開発者の公開IDが既定で内蔵**されているため、ポータルのアプリIDを利用者が入力する必要はありません。独自アプリに差し替えたい場合のみ設定してください（公開ID。秘密ではない）。
 - **公開キー ``<あなたの公開キー>`（Rich Presenceでは不要）`**: Rich Presenceでは不要。**貼らない・保存しない・送らない**（HTTPインタラクション署名用の公開鍵）。
 - **`client_secret` / `token` / OAuth**: 不要・保存しない。
 - **インタラクション・エンドポイントURL / 連携ロール認証URL**: 空。

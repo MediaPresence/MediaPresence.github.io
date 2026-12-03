@@ -16,7 +16,7 @@
   `https://<ユーザー>.github.io/<リポジトリ>/terms.html` と `.../privacy.html` を設定。
 
 ## 注意
-- **Application ID / 公開キー / secret / token はサイトに載せないでください**（各自が設定します）。
+- **公開キー / secret / token はサイトに載せないでください。** Application ID は公開IDのため開発者のものをアプリ既定値として内蔵しています（各自での設定は不要）。
 - 外部CDN・フォントは使っていません（HTML/CSS/JS のみ・軽量）。
 
 ## スマホ対応（実装済み）

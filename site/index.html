@@ -37,9 +37,9 @@
         <a class="btn ghost" href="#" data-repo="">GitHub を見る <span>→</span></a>
       </div>
       <div class="hero-meta">
-        <span>v1.2.0</span><span>Python 不要・単一 EXE</span><span>既定で外部通信なし</span>
+        <span>v1.2.1</span><span>Python 不要・単一 EXE</span><span>既定で外部通信なし</span>
       </div>
-      <p class="fine">※ Application ID は各自の Discord Developer Portal で作成（公開キー・トークン不要）。</p>
+      <p class="fine">※ Application ID は開発者の公開IDを内蔵しているので設定不要（公開キー・トークン不要）。</p>
     </div>
 
     <div class="showcase" aria-hidden="true">
@@ -111,7 +111,7 @@
     <div class="steps">
       <div class="step"><b>Discord を起動</b><br>デスクトップアプリにログイン。</div>
       <div class="step"><b>EXE を実行</b><br>ZIP を展開し <code>MediaPresence.exe</code> を起動。Python 不要。</div>
-      <div class="step"><b>Application ID</b><br>設定タブに各自の ID を入力 → 保存 → 再起動。</div>
+      <div class="step"><b>Application ID は不要</b><br>開発者の公開IDを内蔵。独自アプリなら上書き。</div>
       <div class="step"><b>音楽を再生</b><br>曲を再生すると Discord に反映。動画はそのまま。</div>
     </div>
   </section>
@@ -124,7 +124,7 @@
       <tr><th>自動更新は安全？</th><td>既定OFF。有効化しても GitHub Releases の ZIP と SHA-256 を照合し、不一致なら適用しません。曲情報は送信しません。</td></tr>
       <tr><th>音量や再生は？</th><td>すべてプレーヤー本体で操作します。本アプリは表示・連携のみです。</td></tr>
       <tr><th>ジャケットは？</th><td>アプリ内には表示します。Discord 側は仕様上、登録アセットまたは公開 URL のみ。</td></tr>
-      <tr><th>認証情報は？</th><td>client_id（公開 ID）のみ。secret / token は不要で保存しません。</td></tr>
+      <tr><th>認証情報は？</th><td>開発者の公開 client_id を内蔵（設定不要）。secret / token は不要で保存しません。独自アプリを使いたい場合のみ設定タブで上書きできます。</td></tr>
       <tr><th>言語を変えた</th><td>アプリの再起動が必要です。</td></tr>
     </table>
     <div class="acc-wrap">

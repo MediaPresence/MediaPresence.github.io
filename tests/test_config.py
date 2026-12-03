@@ -8,7 +8,7 @@ def test_defaults():
     c = AppConfig()
     assert c.auto_update is True
     assert c.language == "ja"
-    assert c.discord_client_id == ""
+    assert c.discord_client_id == "1576895177153449995"  # 開発者の公開ID（既定で内蔵）
     assert "zunemusic" in c.preferred_player_substrings
 
 

@@ -24,7 +24,7 @@ Check "音楽のみ共有" ((Get-Content media_presence\media\models.py -Raw) -m
 Check "動画除外テスト" (Test-Path tests\test_music_only.py)
 Check "自動更新モジュール" (Test-Path media_presence\updater.py)
 Check "自動更新テスト" (Test-Path tests\test_updater.py)
-Check "バージョン 1.2.0" ((Get-Content media_presence\__init__.py -Raw) -match '__version__\s*=\s*"1\.2\.0"')
+Check "バージョン 1.2.1" ((Get-Content media_presence\__init__.py -Raw) -match '__version__\s*=\s*"1\.2\.1"')
 
 Write-Host "=== 6-8 GUI / トレイ / 自動起動 ===" -ForegroundColor Cyan
 Check "GUI(5タブ)" ((Get-Content media_presence\gui\app_window.py -Raw) -match 'tab_detail')
@@ -47,12 +47,15 @@ Check "規約/ポリシーが v1.2 同期" (((Get-Content docs\PRIVACY.md -Raw) 
 
 Write-Host "=== セキュリティ ===" -ForegroundColor Cyan
 $all = ""
+# Discord の Application ID は公開IDなので既定値としてリポジトリに含める（問題なし）。
+# 公開キー / client_secret / token は絶対に置かない。
 $idPat = "1576895177153" + "449995"
 $pkPat = "a802a0cb4a851091" + "06ac1e98d03d83b3d65d311c4244b927e1bf766b0feb08a1"
 Get-ChildItem -Recurse -File -Exclude *.pyc | Where-Object { $_.FullName -notmatch '\.venv|__pycache__|\.git\\' } | ForEach-Object {
     $all += (Get-Content -Raw -Encoding UTF8 $_.FullName -ErrorAction SilentlyContinue)
 }
-Check "ID/公開キーがリポジトリに無い" ($all -notmatch ($idPat + "|" + $pkPat))
+Check "公開キーがリポジトリに無い" ($all -notmatch $pkPat)
+Check "開発者の公開 Application ID が既定で内蔵" ($all -match $idPat)
 Check "client_id 永続は config のみ" ($all -match 'discord_client_id')
 Check "secret/token 保存なし" ($all -notmatch 'client_secret\s*=\s*["\x27][A-Za-z0-9]')
 

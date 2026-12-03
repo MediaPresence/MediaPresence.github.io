@@ -82,7 +82,7 @@ Windows GSMTC から取得（欠損でもクラッシュしない）:
   ZIP と `.sha256` をダウンロード → SHA-256 検証 → 別プロセスが EXE を置換して再起動します。
   「見つかったら自動更新して再起動」も既定OFF。リポジトリ未設定／OFFなら外部通信は一切ありません。
   設定タブとトレイに「更新を確認」「更新を適用して再起動」を追加。
-- バージョンを `__version__ = "1.2.0"` に統一（CHANGELOG との不整合を解消）。
+- バージョンを `__version__ = "1.2.1"` に統一（CHANGELOG との不整合を解消）。
   Release workflow がタグとバージョンの一致を検証し、`.sha256` を添付します。
 
 ### デスクトップアプリ
@@ -118,16 +118,17 @@ python -m venv .venv
 .\.venv\Scripts\python -m media_presence
 ```
 
-### 2.4 Discord Application ID の設定（Rich Presence を出すために必要）
+### 2.4 Discord Application ID（既定で開発者のIDを内蔵）
 Discord Rich Presence には **アプリケーション ID（client_id。公開ID・シークレット不要）** が要ります。
+**MediaPresence には開発者の公開 Application ID（`1576895177153449995`）が既定で内蔵されているため、
+利用者は設定不要で `Listening to MediaPresence` が表示されます。**
 
-1. https://discord.com/developers/applications を開く
-2. **New Application** → 名前を付ける（この名前が Discord に `Listening to ...` の相手として表示される）
-3. **General Information** の **Application ID** をコピー
-4. MediaPresence の「設定 → Discord Application ID」に貼り付け → **保存**（または環境変数
-   `MEDIAPRESENCE_DISCORD_CLIENT_ID`、または `%APPDATA%\MediaPresence\config.json` の `discord_client_id`）
-5. （任意）**Rich Presence → Art Assets** に画像をアップロードし、その **キー名**を
-   「ジャケット用アセット名」に設定すると、ジャケット未取得時/Discord 表示用にその画像を使う
+- 独自の Discord アプリ名で表示したい場合のみ、「設定 → Discord Application ID」に各自の ID を貼り付けて保存
+  （または環境変数 `MEDIAPRESENCE_DISCORD_CLIENT_ID` / `%APPDATA%\MediaPresence\config.json` の `discord_client_id`）。
+- Developer Portal でアプリを作る場合は https://discord.com/developers/applications → **New Application** →
+  **General Information** の **Application ID** をコピーしてください。
+- （任意）**Rich Presence → Art Assets** に画像をアップロードし、その **キー名**を
+  「ジャケット用アセット名」に設定すると、ジャケット未取得時/Discord 表示用にその画像を使う。
 
 > **`client_id` は公開IDです。Discord の `token`/`client_secret`/OAuth トークンは不要で、保存もしません。**
 
@@ -220,6 +221,7 @@ docs/DESIGN.md
 ## 5. セキュリティ・安定性
 
 - **Discord 認証情報を不適切に保存しない。** `client_id`（公開ID）のみ。**token/secret は保存しない。**
+  開発者の公開 Application ID を既定で内蔵しているため、利用者の設定は不要（任意で上書き可）。
   （OAuth 認可 `AUTHORIZE`/`AUTHENTICATE` は本アプリでは使用しない。Rich Presence は client_id で送信可能。）
 - **個人情報を外部サーバーへ送信しない（既定）。** 通信は **ローカル Discord IPC のみ**。
   曲情報は **ユーザ自身の Discord プレゼンスとしてのみ** 本人の Discord へ。
@@ -284,7 +286,7 @@ docs/DESIGN.md
 - **raw Discord IPC が実 Discord に接続**。ダミー client_id に対し実 Discord が
   `{"code":4000,"message":"Invalid Client ID"}` を返すことを確認（**トランスポートは動作**）。
   `SET_ACTIVITY` の非破壊検証は **偽Discord名前付きパイプサーバ**で確認。
-- **有効な Application ID（`<あなたの Discord Application ID>`）+ 実 Discord で `SET_ACTIVITY` が受理**。
+- **内蔵の公開 Application ID + 実 Discord で `SET_ACTIVITY` が受理**。
   `evt:null`(エラー無し)・`application_id` エコー・`Listening`/`details`/`state`/`assets.large_text`/
   `timestamps` を受理、`activity:null` でクリア可能。`--no-gui` で ExitCode=0。
 - **PyInstaller で `dist\MediaPresence.exe`(onefile, windowed) ビルド成功、`--no-gui` で ExitCode=0。**
@@ -434,7 +436,7 @@ Discord の利用は [Discord Developer Terms](https://discord.com/developers/do
 | 最新版を自動確認 / 自動更新 / 更新先リポジトリ | **設定 / トレイ** | スイッチ＋`owner/repo`入力→保存（既定OFF） |
 | 更新を確認 / 更新を適用して再起動 | **設定 / トレイ** | ボタン |
 | Windows起動時自動起動 | **設定** | スイッチ（即反映） |
-| Discord Application ID / アセット名 | **設定** | 入力 → 保存（**再起動**で反映） |
+| Discord Application ID / アセット名 | **設定** | 既定値が内蔵（任意で入力 → 保存 → **再起動**で反映） |
 | 表示テンプレート details/state | **設定** | 入力 → 保存 → 「今すぐ更新」/再起動 |
 | 曲変化トレイ通知 / 言語 / テーマ | **設定** | スイッチ/選択 → 保存（**言語は再起動**） |
 | キャッシュ消去 / 更新 / 再接続 / 終了 | **設定** | ボタン |
@@ -453,9 +455,9 @@ Discord の利用は [Discord Developer Terms](https://discord.com/developers/do
 | Webhook / Last.fm | **外部連携** | マスター＋個別スイッチをON→保存→「接続テスト」（既定OFF・外部送信あり） |
 | キーボードから操作 | どこでも | Ctrl+Alt+P / Right / Left / S / C / M / N（設定で変更可） |
 
-> **IDは公開リポジトリに置きません。** 各自が Discord Developer Portal で作成した Application ID を
+> **Application ID は開発者の公開IDを内蔵しているので設定不要です。** 独自アプリで表示したい場合のみ、
 > 「設定」タブ、環境変数 `MEDIAPRESENCE_DISCORD_CLIENT_ID`、または
-> `%APPDATA%\MediaPresence\config.json` に設定してください。**secret/token は不要・非保存。**
+> `%APPDATA%\MediaPresence\config.json` に各自の ID を設定してください。**secret/token は不要・非保存。**
 
 
 ---
@@ -471,5 +473,5 @@ Discord の利用は [Discord Developer Terms](https://discord.com/developers/do
 - **変更履歴**: [`CHANGELOG.md`](CHANGELOG.md) / **ライセンス**: [`LICENSE`](LICENSE)
 - **Issue テンプレート**: [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/)（バグ報告・機能要望・質問）
 
-> 公開用リポジトリには **Discord の Application ID / 公開キー / secret / token を一切置かないでください**。
-> 利用者各自が Developer Portal で作成した Application ID を設定します。
+> 公開用リポジトリには **Discord の公開キー / secret / token を一切置かないでください**。
+> Application ID は公開IDのため、開発者のものを既定値として内蔵しています（`config.py`）。
