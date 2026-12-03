@@ -151,9 +151,8 @@ footer{padding:36px 0 56px;border-top:1px solid var(--line);color:var(--muted);f
 footer a{color:var(--muted)}
 footer a:hover{color:var(--txt)}
 
-/* legal pages */
-.page-doc .wrap{max-width:940px;padding-bottom:80px}
-.page-doc header{background:rgba(255,255,255,.86)}
+/* legal pages（ヘッダーはトップページと共通。本文のみ少し狭くする） */
+.page-doc main.wrap{max-width:940px;padding-bottom:80px}
 .doc-head{padding:42px 0 8px}
 .page-doc h1{font-size:38px;margin:0 0 6px}
 .page-doc .meta{color:var(--muted);font-size:13px}
