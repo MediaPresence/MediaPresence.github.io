@@ -6,5 +6,5 @@ Windows GSMTC で再生情報を取得し、Discord RPC (Rich Presence) に反�
 
 from __future__ import annotations
 
-__version__ = "1.2.1"
+__version__ = "1.2.2"
 __app_name__ = "MediaPresence"

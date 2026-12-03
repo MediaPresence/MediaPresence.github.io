@@ -1,18 +1,18 @@
 # 配布方法（GitHub Releases / GitHub Pages）
 
 ## 1. リリース手順（公開者）
-1. `media_presence/__init__.py` の `__version__` を更新（例 `1.2.1`）。**タグと一致させること**
+1. `media_presence/__init__.py` の `__version__` を更新（例 `1.2.2`）。**タグと一致させること**
 2. `CHANGELOG.md` に変更を追記
 3. コミットして **タグを付けて push**:
    ```powershell
    git add -A
-   git commit -m "Release v1.2.1"
-   git tag v1.2.1
+   git commit -m "Release v1.2.2"
+   git tag v1.2.2
    git push origin main --tags
    ```
 4. `.github/workflows/release.yml` が **Windows 上で pytest → タグ/バージョン一致検証 →
    PyInstaller(EXE) → ZIP + SHA-256** を作成し、
-   **GitHub Release に `MediaPresence-v1.2.1-win64.zip` と
+   **GitHub Release に `MediaPresence-v1.2.2-win64.zip` と
    `MediaPresence-v1.2.0-win64.zip.sha256` を添付**します（`generate_release_notes: true`）。
    - 手動実行も可: Actions → `Release (EXE + ZIP)` → **Run workflow**
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2 (2026-12-03)
+- **動画がまだ共有される問題を修正**: ブラウザが GSMTC に `MUSIC` と報告するケースと
+  Edge の AUMID（`Microsoft.MicrosoftEdge` / `com.microsoft.emmx`）を除外。
+  タイトルに YouTube 等の動画サイト名がある場合も除外。
+- Discord 再接続時に古い曲のプリゼンスが復活する経路を修正（動画切替時は空情報を保持）
+
 ## 1.2.1 (2026-12-03)
 - 開発者の公開 Discord Application ID を既定で内蔵（利用者の設定不要・任意で上書き可）
 - GitHub Pages を「GitHub Actions」ソースに切り替え、紹介ページを `https://mediapresence.github.io/` に公開

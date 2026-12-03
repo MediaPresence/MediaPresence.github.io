@@ -76,10 +76,26 @@ class PlaybackType(str, Enum):
 
 # ブラウザの GSMTC セッションは YouTube 等の動画が多く、
 # 種別が UNKNOWN になるプレイヤーもあるため、音楽のみモードでは除外する。
+# Edge の AUMID は `Microsoft.MicrosoftEdge...` / `com.microsoft.emmx` なので
+# `msedge` だけでは取りこぼす点に注意。
 BROWSER_SOURCE_SUBSTRINGS = (
-    "chrome", "msedge", "firefox", "opera", "brave", "vivaldi",
-    "chromium", "youtube", "browser",
+    "chrome", "chromium", "microsoftedge", "msedge", "emmx", "edge",
+    "firefox", "opera", "brave", "vivaldi", "youtube", "browser",
+    "webkit", "safari", "electron",
 )
+
+# ブラウザが「MUSIC」と報告してくる動画サービス名（タイトルに含まれる）
+VIDEO_TITLE_HINTS = (
+    "youtube", "youtu.be", "niconico", "nicovideo", "bilibili", "vimeo",
+    "netflix", "prime video", "hulu", "disney+", "abema", "tver",
+    "dailymotion", "twitch",
+)
+
+
+def is_browser_source(source_app: str) -> bool:
+    """ソースアプリ ID がブラウザなら True。"""
+    src = (source_app or "").lower()
+    return any(needle in src for needle in BROWSER_SOURCE_SUBSTRINGS)
 
 
 def is_music_playback(
@@ -87,23 +103,25 @@ def is_music_playback(
     source_app: str = "",
     *,
     music_only: bool = True,
+    title: str = "",
 ) -> bool:
     """共有してよい（音楽）セッションか。
 
     - ``music_only=False``: すべて共有（従来互換）。
-    - ``MUSIC``: 共有する。
-    - ``VIDEO`` / ``IMAGE``: 共有しない（YouTube 等の動画）。
-    - ``UNKNOWN``: 音楽プレイヤー取りこぼしを防ぐため原則許可。
-      ただしソースアプリがブラウザの場合は動画とみなして除外。
+    - ブラウザ由来、または動画サイト名がタイトルにある場合は、
+      GSMTC が ``MUSIC`` と報告していても共有しない（プライバシー優先）。
+    - ``VIDEO`` / ``IMAGE``: 共有しない。
+    - その他（``UNKNOWN`` 含む）: 音楽プレイヤーの取りこぼしを防ぐため許可。
     """
     if not music_only:
         return True
-    if playback_type == PlaybackType.MUSIC:
-        return True
+    if is_browser_source(source_app):
+        return False
+    if any(hint in (title or "").lower() for hint in VIDEO_TITLE_HINTS):
+        return False
     if playback_type in (PlaybackType.VIDEO, PlaybackType.IMAGE):
         return False
-    src = (source_app or "").lower()
-    return not any(needle in src for needle in BROWSER_SOURCE_SUBSTRINGS)
+    return True
 
 
 @dataclass(slots=True)
@@ -159,7 +177,9 @@ class MediaInfo:
 
     def is_shareable(self, music_only: bool = True) -> bool:
         """音楽のみモードで外部共有してよい情報か。"""
-        return is_music_playback(self.playback_type, self.source_app, music_only=music_only)
+        return is_music_playback(
+            self.playback_type, self.source_app, music_only=music_only, title=self.title
+        )
 
     def effective_position_s(self, now: float | None = None) -> float:
         """現在の推定再生位置（秒）。再生中は last_updated から補間。"""

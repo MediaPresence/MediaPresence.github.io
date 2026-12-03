@@ -24,7 +24,7 @@ Check "音楽のみ共有" ((Get-Content media_presence\media\models.py -Raw) -m
 Check "動画除外テスト" (Test-Path tests\test_music_only.py)
 Check "自動更新モジュール" (Test-Path media_presence\updater.py)
 Check "自動更新テスト" (Test-Path tests\test_updater.py)
-Check "バージョン 1.2.1" ((Get-Content media_presence\__init__.py -Raw) -match '__version__\s*=\s*"1\.2\.1"')
+Check "バージョン 1.2.2" ((Get-Content media_presence\__init__.py -Raw) -match '__version__\s*=\s*"1\.2\.2"')
 
 Write-Host "=== 6-8 GUI / トレイ / 自動起動 ===" -ForegroundColor Cyan
 Check "GUI(5タブ)" ((Get-Content media_presence\gui\app_window.py -Raw) -match 'tab_detail')

@@ -258,7 +258,11 @@ class MediaPresenceApp:
                             has_media=False,
                         )
                         self._update_media_state(blocked)
-                        await self.presence.clear()
+                        # clear() ではなく空情報で update() すると _last_media も更新され、
+                        # Discord 再接続時に古い曲が復活しない。
+                        await self.presence.update(
+                            blocked, paused_label=paused_label, stopped_label=stopped_label
+                        )
                         interval = self.config.idle_interval_ms / 1000.0
                 else:
                     # auto_update OFF: メディアを読まず presence も更新しない

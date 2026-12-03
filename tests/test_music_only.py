@@ -17,6 +17,13 @@ def test_is_music_playback():
     assert is_music_playback(PlaybackType.UNKNOWN, "Some.Music.Player") is True
     # ただしブラウザ（YouTube 等）は除外
     assert is_music_playback(PlaybackType.UNKNOWN, "Google.Chrome") is False
+    # Edge は AUMID に "msedge" が無いので別名も検出する
+    assert is_music_playback(PlaybackType.MUSIC, "Microsoft.MicrosoftEdge_8wekyb3d8bbwe") is False
+    assert is_music_playback(PlaybackType.MUSIC, "com.microsoft.emmx") is False
+    # ブラウザが MUSIC と報告してきても除外
+    assert is_music_playback(PlaybackType.MUSIC, "Google.Chrome") is False
+    # 動画サイト名がタイトルにあれば除外
+    assert is_music_playback(PlaybackType.MUSIC, "Some.Player", title="Example - YouTube") is False
     assert is_music_playback(PlaybackType.VIDEO, "Google.Chrome", music_only=False) is True
 
 
@@ -35,6 +42,10 @@ def test_build_activity_drops_video():
     video = MediaInfo(title="動画タイトル", artist="誰か", playback_type=PlaybackType.VIDEO,
                       status=PlaybackStatus.PLAYING, has_media=True)
     assert build_activity(video) is None
+    # ブラウザが MUSIC と報告してくる YouTube も送らない
+    browser = MediaInfo(title="動画 - YouTube", playback_type=PlaybackType.MUSIC,
+                        source_app="Google.Chrome", status=PlaybackStatus.PLAYING, has_media=True)
+    assert build_activity(browser) is None
     # 音楽のみモードをOFFにすると従来どおりタイトルを送る
     assert build_activity(video, music_only=False) is not None
 

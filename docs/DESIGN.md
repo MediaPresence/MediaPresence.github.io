@@ -152,6 +152,9 @@ source_app, playback_type, artwork, has_media`.
 - `PlaybackType` (`MUSIC/VIDEO/IMAGE/UNKNOWN`) を `models.is_music_playback()` で判定。
   `music_only=True`（既定）では `VIDEO`/`IMAGE` を除外し、`UNKNOWN` は音楽の取りこぼしを
   防ぐため許可するが、ブラウザ（Chrome/Edge/Firefox 等）由来は動画とみなして除外。
+  **GSMTC がブラウザの動画を `MUSIC` と報告するケース**にも対応するため、ブラウザ由来は
+  種別に関わらず除外し、タイトルに動画サイト名（YouTube 等）がある場合も除外する。
+  Edge は AUMID に `msedge` を含まないため `microsoftedge` / `emmx` / `edge` も検出する。
 - 三箇所でゲートを二重化する:
   1. `gsmtc._select_session()` で動画/ブラウザセッションを大きく減点（制御対象も音楽へ寄せる）。
   2. `app._watcher_loop()` で下流すべて（Discord / GUI / 履歴 / 外部連携 / 通知 / コピー）を止め、
