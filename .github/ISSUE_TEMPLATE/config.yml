@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 使い方・設定
+    url: https://mediapresence.github.io/
+    about: 導入方法や設定項目は紹介ページと docs/USAGE.md を参照してください。
+  - name: プライバシーポリシー
+    url: https://mediapresence.github.io/privacy.html
+    about: データの取り扱いに関するご質問はこちらをご覧ください。
+  - name: 利用規約
+    url: https://mediapresence.github.io/terms.html
+    about: 利用条件はこちらをご覧ください。

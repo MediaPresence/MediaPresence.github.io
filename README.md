@@ -469,6 +469,7 @@ Discord の利用は [Discord Developer Terms](https://discord.com/developers/do
 - **使い方（機能の使い場所つき）**: [`docs/USAGE.md`](docs/USAGE.md)
 - **機能表 / 設計 / 検証 / Discordポータル**: 本README末尾 / [`docs/DESIGN.md`](docs/DESIGN.md) / [`docs/VERIFY.md`](docs/VERIFY.md) / [`docs/DISCORD_PORTAL.md`](docs/DISCORD_PORTAL.md)
 - **変更履歴**: [`CHANGELOG.md`](CHANGELOG.md) / **ライセンス**: [`LICENSE`](LICENSE)
+- **Issue テンプレート**: [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/)（バグ報告・機能要望・質問）
 
 > 公開用リポジトリには **Discord の Application ID / 公開キー / secret / token を一切置かないでください**。
 > 利用者各自が Developer Portal で作成した Application ID を設定します。

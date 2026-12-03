@@ -1,0 +1,65 @@
+name: バグ報告
+description: 不具合を報告する（個人情報・曲名は書かないでください）
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ご報告ありがとうございます。**曲名・アーティスト名・Discord Application ID・トークンは記載しないでください。**
+  - type: input
+    id: version
+    attributes:
+      label: バージョン
+      description: アプリのバージョン（設定/トレイの「MediaPresence について」）
+      placeholder: "1.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options:
+        - Windows 11
+        - Windows 10
+        - その他
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 発生した問題
+      description: 何が起きたかを簡潔に
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      placeholder: |
+        1. 曲を再生する
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待する動作
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: ログ（任意）
+      description: "%APPDATA%\\MediaPresence\\logs の抜粋。機密情報は自動で伏せられます"
+      render: shell
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 確認事項
+      options:
+        - label: `--check` を実行した
+        - label: Discord が起動している
+        - label: 「音楽のみ共有」が ON（動画を共有したい場合は OFF）

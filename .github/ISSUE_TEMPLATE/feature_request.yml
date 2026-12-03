@@ -1,0 +1,38 @@
+name: 機能要望
+description: 新しい機能や改善を提案する
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 解決したい課題
+      description: どのような不便がありますか？
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 提案する内容
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 関連する分野
+      options:
+        - Discord 表示
+        - メディア取得
+        - プライバシー / 共有範囲
+        - GUI / トレイ
+        - 自動更新
+        - ドキュメント / サイト
+        - その他
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 代替案・参考リンク
+    validations:
+      required: false

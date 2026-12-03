@@ -1,0 +1,35 @@
+name: 質問
+description: 使い方・設定・仕様について質問する
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        まず[紹介ページ](https://mediapresence.github.io/)と `docs/USAGE.md` をご確認ください。
+  - type: textarea
+    id: question
+    attributes:
+      label: 質問内容
+    validations:
+      required: true
+  - type: dropdown
+    id: topic
+    attributes:
+      label: トピック
+      options:
+        - 導入 / アンインストール
+        - Discord Application ID / Rich Presence
+        - 音楽のみ共有（動画除外）
+        - 自動更新
+        - 設定 / ホットキー / 歌詞
+        - その他
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: バージョン（任意）
+      placeholder: "1.2.0"
+    validations:
+      required: false
