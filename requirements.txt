@@ -1,0 +1,16 @@
+# MediaPresence 依存パッケージ (Python 3.10+, Windows 11)
+#
+# 実行時:
+winsdk==1.0.0b10        # Windows Runtime (GSMTC: Windows.Media.Control / Storage.Streams)
+pystray==0.19.5         # タスクトレイ
+customtkinter==6.0.0    # Windows 11 風 GUI
+pillow==12.3.0          # アイコン/ジャケット画像
+pywin32==312            # Windows 名前付きパイプ(Discord IPC 用) / winreg 連携
+pycaw==20260927         # Windows Core Audio (音量/ミュート/アプリ別音量)
+comtypes==1.5.0         # pycaw の COM バックエンド
+#
+# ビルド/テスト (開発時のみ; EXE化後は不要):
+PyInstaller==6.22.3
+pytest==9.2.0
+pytest-asyncio==1.5.0
+

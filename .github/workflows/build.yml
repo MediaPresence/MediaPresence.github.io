@@ -1,0 +1,26 @@
+name: CI (tests)
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python -m pip install -r requirements.txt
+      - name: Pytest
+        shell: pwsh
+        run: .\.venv\Scripts\python -m pytest -q
+      - name: Compile check
+        shell: pwsh
+        run: .\.venv\Scripts\python -m compileall -q media_presence

@@ -1,0 +1,67 @@
+name: Release (EXE + ZIP)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Create venv & install
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python -m pip install --upgrade pip
+          .\.venv\Scripts\python -m pip install -r requirements.txt
+
+      - name: Test
+        shell: pwsh
+        run: .\.venv\Scripts\python -m pytest -q
+
+      - name: Verify tag matches __version__
+        shell: pwsh
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart('v')
+          $src = Get-Content media_presence\__init__.py -Raw
+          if ($src -match '__version__\s*=\s*"([^"]+)"') {
+            if ($Matches[1] -ne $v) { throw "Tag v$v does not match __version__ $($Matches[1])" }
+          } else { throw "__version__ not found" }
+
+      - name: Build single EXE
+        shell: pwsh
+        run: .\.venv\Scripts\python -m PyInstaller packaging\mediapresence.spec --noconfirm
+
+      - name: Package ZIP (EXE + docs)
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}"
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          Copy-Item dist\MediaPresence.exe package\
+          Copy-Item README.md, LICENSE, CHANGELOG.md package\ -ErrorAction SilentlyContinue
+          Copy-Item docs\*.md package\
+          $zip = "MediaPresence-$v-win64.zip"
+          Compress-Archive -Path package\* -DestinationPath $zip
+          $hash = (Get-FileHash -Algorithm SHA256 -Path $zip).Hash.ToLowerInvariant()
+          Set-Content -Path "$zip.sha256" -Value "$hash  $zip" -Encoding UTF8 -NoNewline
+
+      - name: Upload to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            MediaPresence-*-win64.zip
+            MediaPresence-*-win64.zip.sha256
+          generate_release_notes: true
+          fail_on_unmatched_files: true

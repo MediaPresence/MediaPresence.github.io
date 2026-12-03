@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>プライバシーポリシー — MediaPresence</title><link rel="stylesheet" href="style.css">
+<meta name="description" content="プライバシーポリシー — MediaPresence">
+
+</head><body class="page-doc">
+<div id="progress"></div>
+<div class="wrap"><header><div class="brand"><span class="dot"></span>MediaPresence</div>
+<nav><a href="index.html">ホーム</a><a href="terms.html">利用規約</a><a href="privacy.html">プライバシー</a></nav></header>
+<div class="doc-head"><h1>プライバシーポリシー</h1><div class="meta">制定日: 2026-11-30 / 最終更新: 2026-12-03</div></div>
+<div class="doc">
+<p>MediaPresence（以下「本アプリ」）における個人情報・データの取り扱いを説明します。</p>
+
+<h2>1. 基本方針</h2>
+<p>本アプリは <strong>「個人情報を外部サーバーへ送信しない」「不要な通信を行わない」</strong> を設計原則としています。既定の通信は <strong>ユーザー自身の PC 内の Discord IPC（<code>\\.\pipe\discord-ipc-N</code>）のみ</strong> です。外部通信を行う機能（§3.1 の外部連携、§3.2 のアプリ自動更新）はいずれも <strong>既定でOFF（オプトイン）</strong> です。</p>
+<div class="callout"><strong>音楽のみの共有（v1.2 以降）</strong><br>本アプリは音楽を再生・視聴しているときだけ情報を共有します。GSMTC が動画（<code>VIDEO</code> / <code>IMAGE</code>）と報告したセッション、およびブラウザ（Chrome / Edge / Firefox 等）で再生されている種別不明のセッションは、曲名・アーティスト・アルバムを一切共有しません（YouTube 等の動画タイトルは送信しません）。共有を止めると Discord 表示を消し、履歴・外部連携・トレイ通知・コピー・GUI にも動画情報を残しません。</div>
+
+<h2>2. 取得する情報と利用目的</h2>
+<table>
+<tr><th>情報</th><th>取得元</th><th>利用目的</th><th>保存先</th></tr>
+<tr><td>曲名 / アーティスト / アルバム / アルバムアーティスト</td><td>Windows GSMTC（音楽のみ）</td><td>Discord Rich Presence 表示・GUI表示</td><td>メモリのみ（<code>resume.json</code> に曲キー/位置を保存する場合あり）</td></tr>
+<tr><td>アルバムジャケット</td><td>GSMTC thumbnail</td><td>GUI表示</td><td><code>%APPDATA%\MediaPresence\cache\artwork</code>（端末内のみ）</td></tr>
+<tr><td>再生位置 / 総時間 / 状態 / トラック番号</td><td>GSMTC</td><td>進捗表示・一時停止/停止判定</td><td>メモリ + <code>resume.json</code>（任意）</td></tr>
+<tr><td>メディア種別（music / video 等）</td><td>GSMTC</td><td>動画を共有しないための判定のみ</td><td>メモリのみ（履歴には音楽の種別のみ記録）</td></tr>
+<tr><td>Discord Application ID</td><td>ユーザー入力</td><td>IPC handshake（公開ID）</td><td><code>%APPDATA%\MediaPresence\config.json</code></td></tr>
+<tr><td>設定（言語/テーマ/自動起動/更新先リポジトリ等）</td><td>ユーザー入力</td><td>動作設定</td><td>同上</td></tr>
+<tr><td>再生履歴（曲キー/視聴時間）</td><td>GSMTC（音楽のみ）</td><td>履歴・統計表示</td><td><code>history.json</code>（端末内のみ）</td></tr>
+<tr><td>歌詞ファイル</td><td>ユーザーが選択したローカル <code>.lrc</code></td><td>歌詞同期表示</td><td>読み取りのみ（保存はパスのみ）</td></tr>
+<tr><td>外部連携の認証情報</td><td>ユーザー入力</td><td>Webhook / Last.fm 連携</td><td><code>config.json</code>（有効化した場合のみ）</td></tr>
+<tr><td>更新チェックのメタデータ</td><td>ユーザー入力のリポジトリ名 / GitHub Releases</td><td>最新版の確認とダウンロード</td><td><code>config.json</code>（最終確認時刻・確認済みバージョンのみ）</td></tr>
+</table>
+<p><strong>取得しない情報</strong>: Discord のパスワード、<code>client_secret</code>、OAuth アクセストークン、認可コード、ユーザーの Discord アカウント情報。<strong>動画のタイトル・URL・視聴時間は共有の対象外</strong>です。</p>
+
+<h2>3. 外部送信について</h2>
+<ul>
+<li>音楽の曲情報は、ユーザー自身の Discord プロフィールへの Rich Presence 表示のためだけにローカル IPC で送信されます。</li>
+<li>テレメトリ、解析、広告、クラウド保存、更新チェック以外の外部 API 呼び出しは一切行いません。</li>
+<li>アルバムジャケットの画像バイトを第三者へ送信しません。</li>
+<li>ローカルジャケットは Discord 側に直接表示できません（アプリ内では表示）。</li>
+</ul>
+
+<h3>3.1 外部連携（オプトイン）</h3>
+<p><strong>既定では無効です。</strong>「外部連携」タブでマスタースイッチと個別スイッチをONにした場合に限り、<strong>音楽の</strong>曲情報を以下へ送信します。</p>
+<ul>
+<li><strong>汎用 Webhook</strong>: ユーザーが指定した http(s) URL。任意ヘッダ付き。</li>
+<li><strong>Last.fm Scrobble</strong>: <code>https://ws.audioscrobbler.com/2.0/</code>（署名に <code>api_secret</code> / <code>session_key</code> を使用）。</li>
+</ul>
+<p>無効化すれば送信は停止します。保存した認証情報は「設定の書き出し」に含まれるため、書き出した JSON を第三者と共有しないでください。</p>
+
+<h3>3.2 アプリの自動更新（オプトイン・v1.2 以降）</h3>
+<p><strong>既定では無効です。</strong>「最新版を自動確認」をONにし、更新先リポジトリ（<code>owner/repo</code>）をユーザー自身が入力した場合にのみ通信します。</p>
+<ul>
+<li><strong>更新情報</strong>: <code>https://api.github.com/repos/{owner}/{repo}/releases/latest</code>。送信するのはリポジトリ名とアプリバージョン（User-Agent）のみで、曲情報・履歴・設定内容は送信しません。</li>
+<li><strong>ダウンロード</strong>: GitHub Releases の ZIP と SHA-256 チェックサム（<code>*.zip.sha256</code>）を HTTPS で取得します。</li>
+<li><strong>検証</strong>: SHA-256 が一致しない場合はインストールしません。ZIP 内の <code>MediaPresence.exe</code> のみを取り出し、アプリ終了後に別プロセスが置換して再起動します。</li>
+<li><strong>頻度</strong>: 既定24時間に1回（設定で変更可）。「今すぐ確認」でも手動確認できます。</li>
+<li>更新先リポジトリが空、または自動確認がOFFの間は一切外部通信しません。「見つかったら自動更新して再起動」も既定OFFです。</li>
+</ul>
+
+<h2>4. ログ</h2>
+<ul>
+<li><code>%APPDATA%\MediaPresence\logs\mediapresence.log</code> に構造化イベントのみを記録します。</li>
+<li>曲名・アーティスト・アルバム・ジャケット・トークンはログに記録しません。</li>
+<li><code>ScrubFilter</code> が <code>token</code> / <code>secret</code> / <code>password</code> 等を <code>***</code> に置換します。</li>
+<li>古いログはローテーションで上書きされます（最大 512KB × 3）。</li>
+</ul>
+
+<h2>5. 保存先一覧（すべて端末内）</h2>
+<pre>%APPDATA%\MediaPresence\
+├── config.json        # 設定（外部連携を明示有効化した場合のみ認証情報を保存）
+├── resume.json        # 続き位置（任意）
+├── history.json       # 再生履歴・統計（音楽のみ・任意）
+├── cache\artwork\     # ジャケット画像
+├── cache\updates\     # 自動更新のダウンロード一時ファイル
+└── logs\              # 安全ログ</pre>
+<p>レジストリ: <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MediaPresence</code>（自動起動ON時のみ）。</p>
+
+<h2>6. 利用者の権利・削除</h2>
+<ol>
+<li>「キャッシュ消去」でジャケット画像を削除できます。</li>
+<li>「履歴・統計」タブの「クリア」で再生履歴を削除できます。</li>
+<li>「音楽のみ共有」は既定ONです。OFFにすると動画も共有対象になります。</li>
+<li>自動更新を止めるには「最新版を自動確認」をOFFにし、更新先リポジトリを空にしてください。</li>
+<li>アンインストール時は EXE と展開フォルダ、<code>%APPDATA%\MediaPresence</code>、Run キーを削除してください。</li>
+<li>データの閲覧・訂正・削除を希望される場合はリポジトリの Issue よりご連絡ください。</li>
+</ol>
+
+<h2>7. 第三者提供</h2>
+<p>本アプリは、ユーザー自身の Discord へのプレゼンス送信以外、いかなる第三者にもデータを提供しません。ただし、利用者が §3.1 の外部連携を有効化した場合は指定先へ音楽情報を、§3.2 の自動更新を有効化した場合は GitHub の Releases API とダウンロードサーバーへ接続します（個人情報は送信しません）。</p>
+
+<h2>8. 子どもからの情報</h2>
+<p>本アプリは年齢を問わず利用できますが、18歳未満の方は保護者の同意のもとで利用してください。</p>
+
+<h2>9. 変更</h2>
+<p>本ポリシーは予告なく変更される場合があります。最新版はリポジトリ / 紹介ページに掲載します。</p>
+
+<h2>contact</h2>
+<p>プライバシーに関するお問い合わせは、リポジトリの Issue または Discussions にお願いします。</p></div>
+<footer><a href="index.html">← トップへ戻る</a></footer></div><script src="app.js" defer></script>
+</body></html>
