@@ -29,9 +29,16 @@ class DiscordStatus(str, enum.Enum):
 
 
 def resolve_client_id(config_value: str = "") -> str:
-    """config 値 + env override。"""
+    """config 値 + env override。開発者の内蔵IDは使用しない。"""
+    try:
+        from ..config import DEVELOPER_DISCORD_APPLICATION_ID
+    except Exception:  # noqa: BLE001
+        DEVELOPER_DISCORD_APPLICATION_ID = "1576895177153449995"
     env = os.environ.get(ENV_CLIENT_ID, "").strip()
-    return (env or config_value or "").strip()
+    chosen = (env or config_value or "").strip()
+    if chosen == DEVELOPER_DISCORD_APPLICATION_ID:
+        return ""
+    return chosen
 
 
 class PresenceController:

@@ -60,6 +60,6 @@ body:
     attributes:
       label: 確認事項
       options:
-        - label: `--check` を実行した
+        - label: "`--check` を実行した"
         - label: Discord が起動している
         - label: 「音楽のみ共有」が ON（動画を共有したい場合は OFF）

@@ -205,3 +205,51 @@ footer a:hover{color:var(--txt)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+
+/* ==== スマホ閲覧を見やすく（レスポンシブ強化） ==== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
+img,svg,video{max-width:100%;height:auto}
+body{overflow-wrap:break-word;word-break:break-word}
+code{word-break:break-word}
+/* セーフエリア（ノッチ/角丸/ホームバー） */
+header{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+footer{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+.to-top{bottom:calc(20px + env(safe-area-inset-bottom));right:calc(20px + env(safe-area-inset-right))}
+
+@media(max-width:640px){
+  .wrap{padding-left:16px;padding-right:16px}
+  /* タップしやすい最小ターゲット */
+  .btn,.tab,.menu-btn,.to-top,nav .links a{min-height:44px}
+  .menu-btn{width:44px;height:44px;font-size:22px}
+  nav .links a{display:flex;align-items:center;min-height:44px}
+  .btn{width:100%;justify-content:center}
+  .actions .btn{width:100%}
+  /* モバイルメニューを広めに */
+  nav .links{margin-top:10px;gap:8px;padding:12px 14px;max-height:70vh;overflow-y:auto}
+  /* hero/privacy は縦積みで詰まりすぎない */
+  .hero{gap:24px}
+  .privacy-card{padding:20px}
+  .pv-row{flex-wrap:wrap;gap:10px}
+  .pv-row .tag{margin-left:auto}
+  /* 表は横スクロールで読みやすく。ヘッダ固定しない */
+  table{font-size:13px}
+  th,td{padding:9px 10px}
+  /* 長いURL/コードは折り返し */
+  .doc pre{word-break:break-all}
+  a{word-break:break-word}
+  .card,.step,.panel{padding:18px}
+  h1{letter-spacing:-1px}
+  h2{letter-spacing:-.5px}
+  .lead{font-size:15.5px}
+  section{padding:40px 0}
+}
+@media(max-width:380px){
+  .wrap{padding-left:12px;padding-right:12px}
+  .hero-meta{gap:10px}
+  h2{font-size:22px}
+  .song{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}

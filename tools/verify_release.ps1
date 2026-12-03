@@ -47,7 +47,7 @@ Check "規約/ポリシーが v1.2 同期" (((Get-Content docs\PRIVACY.md -Raw) 
 
 Write-Host "=== セキュリティ ===" -ForegroundColor Cyan
 $all = ""
-# Discord の Application ID は公開IDなので既定値としてリポジトリに含める（問題なし）。
+# Discord の Application ID は公開ID。開発者の内蔵IDは「既定値」にはしない（利用者自身のIDを要求し、開発者のままに戻せない）。
 # 公開キー / client_secret / token は絶対に置かない。
 $idPat = "1576895177153" + "449995"
 $pkPat = "a802a0cb4a851091" + "06ac1e98d03d83b3d65d311c4244b927e1bf766b0feb08a1"
@@ -55,7 +55,7 @@ Get-ChildItem -Recurse -File -Exclude *.pyc | Where-Object { $_.FullName -notmat
     $all += (Get-Content -Raw -Encoding UTF8 $_.FullName -ErrorAction SilentlyContinue)
 }
 Check "公開キーがリポジトリに無い" ($all -notmatch $pkPat)
-Check "開発者の公開 Application ID が既定で内蔵" ($all -match $idPat)
+Check "開発者の Application ID は既定にならない（利用者ID必須・復元不可）" (($all -match 'DEVELOPER_DISCORD_APPLICATION_ID') -and (-not ($all -match 'discord_client_id:\s*str\s*=\s*"1576895177153449995"')))
 Check "client_id 永続は config のみ" ($all -match 'discord_client_id')
 Check "secret/token 保存なし" ($all -notmatch 'client_secret\s*=\s*["\x27][A-Za-z0-9]')
 

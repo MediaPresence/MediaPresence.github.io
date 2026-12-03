@@ -8,7 +8,7 @@ def test_defaults():
     c = AppConfig()
     assert c.auto_update is True
     assert c.language == "ja"
-    assert c.discord_client_id == "1576895177153449995"  # 開発者の公開ID（既定で内蔵）
+    assert c.discord_client_id == ""  # 開発者の内蔵IDは既定にしない。利用者自身のIDを入れる
     assert "zunemusic" in c.preferred_player_substrings
 
 
@@ -53,7 +53,7 @@ def test_type_safety():
 def test_music_only_and_update_defaults(tmp_path):
     c = AppConfig()
     assert c.music_only is True
-    assert c.app_update_enabled is False
+    assert c.app_update_enabled is True  # バックグラウンドで自動的に更新確認
     assert c.update_auto_install is False
     assert c.update_repo == "MediaPresence/MediaPresence.github.io"
     assert c.update_check_interval_h == 24

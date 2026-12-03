@@ -118,13 +118,14 @@ python -m venv .venv
 .\.venv\Scripts\python -m media_presence
 ```
 
-### 2.4 Discord Application ID（既定で開発者のIDを内蔵）
+### 2.4 Discord Application ID（利用者自身のIDが必要）
 Discord Rich Presence には **アプリケーション ID（client_id。公開ID・シークレット不要）** が要ります。
-**MediaPresence には開発者の公開 Application ID（`1576895177153449995`）が既定で内蔵されているため、
-利用者は設定不要で `Listening to MediaPresence` が表示されます。**
+**MediaPresence は開発者の Application ID を既定で内蔵せず、利用者自身の Discord Application ID を設定する必要があります。
+空や開発者の ID（`1576895177153449995`）のままは保存できず、開発者の状態には戻せません。**
 
-- 独自の Discord アプリ名で表示したい場合のみ、「設定 → Discord Application ID」に各自の ID を貼り付けて保存
+- 「設定 → Discord Application ID」に**各自の ID**を貼り付けて保存
   （または環境変数 `MEDIAPRESENCE_DISCORD_CLIENT_ID` / `%APPDATA%\MediaPresence\config.json` の `discord_client_id`）。
+- 表示名は `Listening to <アプリ名>`。アプリ名は Developer Portal 側で決まります。
 - Developer Portal でアプリを作る場合は https://discord.com/developers/applications → **New Application** →
   **General Information** の **Application ID** をコピーしてください。
 - （任意）**Rich Presence → Art Assets** に画像をアップロードし、その **キー名**を
@@ -221,7 +222,7 @@ docs/DESIGN.md
 ## 5. セキュリティ・安定性
 
 - **Discord 認証情報を不適切に保存しない。** `client_id`（公開ID）のみ。**token/secret は保存しない。**
-  開発者の公開 Application ID を既定で内蔵しているため、利用者の設定は不要（任意で上書き可）。
+  開発者の Application ID は既定で内蔵せず、利用者自身の Discord Application ID を設定します（開発者のままには戻せない）。
   （OAuth 認可 `AUTHORIZE`/`AUTHENTICATE` は本アプリでは使用しない。Rich Presence は client_id で送信可能。）
 - **個人情報を外部サーバーへ送信しない（既定）。** 通信は **ローカル Discord IPC のみ**。
   曲情報は **ユーザ自身の Discord プレゼンスとしてのみ** 本人の Discord へ。
@@ -455,7 +456,7 @@ Discord の利用は [Discord Developer Terms](https://discord.com/developers/do
 | Webhook / Last.fm | **外部連携** | マスター＋個別スイッチをON→保存→「接続テスト」（既定OFF・外部送信あり） |
 | キーボードから操作 | どこでも | Ctrl+Alt+P / Right / Left / S / C / M / N（設定で変更可） |
 
-> **Application ID は開発者の公開IDを内蔵しているので設定不要です。** 独自アプリで表示したい場合のみ、
+> **Application ID は利用者自身のものが必要です（開発者の公開IDは内蔵しません）。** 
 > 「設定」タブ、環境変数 `MEDIAPRESENCE_DISCORD_CLIENT_ID`、または
 > `%APPDATA%\MediaPresence\config.json` に各自の ID を設定してください。**secret/token は不要・非保存。**
 
@@ -474,4 +475,4 @@ Discord の利用は [Discord Developer Terms](https://discord.com/developers/do
 - **Issue テンプレート**: [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/)（バグ報告・機能要望・質問）
 
 > 公開用リポジトリには **Discord の公開キー / secret / token を一切置かないでください**。
-> Application ID は公開IDのため、開発者のものを既定値として内蔵しています（`config.py`）。
+> Application ID は公開IDです。開発者のIDは既定値にしません（利用者自身のIDを `config.py` / 設定で指定。`DEVELOPER_DISCORD_APPLICATION_ID` へは戻せない）。

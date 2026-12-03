@@ -590,11 +590,22 @@ class MediaPresenceApp:
         return ok
 
     def set_discord_client_id(self, client_id: str) -> None:
-        self.config.discord_client_id = client_id.strip()
+        """利用者自身の Discord Application ID を設定する。
+
+        空や開発者の内蔵IDへは**戻せない**（開発者のままにしない）。
+        不正な値は ``ValueError``。
+        """
+        from .config import DEVELOPER_DISCORD_APPLICATION_ID
+        cid = (client_id or "").strip()
+        if not cid:
+            raise ValueError("Application ID を空にはできません。利用者自身の Discord Application ID を入力してください。")
+        if cid == DEVELOPER_DISCORD_APPLICATION_ID:
+            raise ValueError("開発者の Application ID には戻せません。利用者自身の Discord Application ID を入力してください。")
+        self.config.discord_client_id = cid
         self.config.save()
         if self.presence is not None:
             p = self.presence
-            self.runtime.call_soon_threadsafe(lambda: p.set_client_id(client_id.strip()))
+            self.runtime.call_soon_threadsafe(lambda: p.set_client_id(cid))
         self._notify()
 
     def set_artwork_asset_key(self, key: str) -> None:

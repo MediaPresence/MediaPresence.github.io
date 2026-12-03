@@ -20,6 +20,10 @@ DEFAULT_PREFERRED_SUBSTRINGS = [
     "windows.mediaplayer", "mediaplayer", "music",
 ]
 
+# 開発者の内蔵 Application ID。**新規設定/復元先としては使用しない**。
+# 利用者が開発者のままの状態に戻れないよう、明示的に禁止する。
+DEVELOPER_DISCORD_APPLICATION_ID = "1576895177153449995"
+
 
 def app_data_dir() -> str:
     """設定/キャッシュ/ログのベースディレクトリ。"""
@@ -42,7 +46,7 @@ def config_path() -> str:
 @dataclass
 class AppConfig:
     # Discord
-    discord_client_id: str = "1576895177153449995"  # 開発者の公開 Application ID（既定で共有）
+    discord_client_id: str = ""                   # 利用者自身の Discord Application ID（開発者の内蔵IDは不可）
     artwork_asset_key: str = ""           # Discord Dev Portal 登録アセット名（任意）
     artwork_enabled: bool = True
     presence_when_stopped: bool = False
@@ -131,7 +135,7 @@ class AppConfig:
     scrobble_min_percent: int = 50
 
     # アプリ本体の自動更新（既定OFF・オプトイン。有効化すると外部通信が発生します）
-    app_update_enabled: bool = False      # 最新版の確認を自動で行う
+    app_update_enabled: bool = True       # 最新版の確認をバックグラウンドで自動的に行う
     update_auto_install: bool = False     # 見つかった場合に自動ダウンロード→適用→再起動
     update_repo: str = "MediaPresence/MediaPresence.github.io"  # 公式リポジトリ（既定OFFなので通信なし）
     update_check_interval_h: int = 24     # 自動チェック間隔（時間）
@@ -175,6 +179,9 @@ class AppConfig:
                     setattr(cfg, k, v)
             except (TypeError, ValueError):
                 log.debug("config field %s invalid, keeping default", k)
+        # 開発者の内蔵 Application ID は許可しない（開発者のままに戻せない）。
+        if cfg.discord_client_id.strip() == DEVELOPER_DISCORD_APPLICATION_ID:
+            cfg.discord_client_id = ""
         return cfg
 
     def save(self, path: str | None = None) -> bool:

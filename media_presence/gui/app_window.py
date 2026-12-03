@@ -333,118 +333,164 @@ class _MainWindow:
         self.stats_label = ctk.CTkLabel(status_card, text="送信0 / クリア0 / エラー0", anchor="w", text_color=("gray45", "gray55"))
         self.stats_label.grid(row=3, column=1, sticky="w", padx=(0, pad), pady=(0, pad))
 
-        # ---- 設定 ----
-        settings_card = ctk.CTkFrame(settings_body, corner_radius=12)
+        # ================= 設定 =================
+        pad = 16
+        settings_card = ctk.CTkFrame(settings_body, corner_radius=14)
         settings_card.grid(row=0, column=0, sticky="ew", padx=pad, pady=pad)
         settings_card.grid_columnconfigure(0, weight=1)
-        ctk.CTkLabel(settings_card, text=app.tr("section.settings"), font=ctk.CTkFont(size=14, weight="bold")).grid(
-            row=0, column=0, sticky="w", padx=pad, pady=(pad, 6))
 
+        font_title = ctk.CTkFont(size=17, weight="bold")
+        font_section = ctk.CTkFont(size=14, weight="bold")
+        font_body = ctk.CTkFont(size=13)
+        font_caption = ctk.CTkFont(size=11)
+        muted = ("gray45", "gray55")
+
+        # ---- 統一ヘルパ ----
+        srow = [0]
+
+        def snext():
+            r = srow[0]; srow[0] += 1; return r
+
+        def sgap(h=8):
+            spacer = ctk.CTkFrame(settings_card, fg_color="transparent", height=h)
+            spacer.grid(row=snext(), column=0, sticky="ew")
+
+        def ssection(title):
+            sgap(10)
+            ctk.CTkLabel(settings_card, text=title, font=font_section, anchor="w").grid(
+                row=snext(), column=0, sticky="w", padx=pad)
+            line = ctk.CTkFrame(settings_card, height=1, fg_color=("gray75", "gray30"))
+            line.grid(row=snext(), column=0, sticky="ew", padx=pad, pady=(4, 6))
+
+        def sswitch(text, var, command):
+            ctk.CTkSwitch(settings_card, text=text, variable=var, command=command,
+                          font=font_body).grid(row=snext(), column=0, sticky="w", padx=pad, pady=3)
+
+        def slabel(text, *, caption=False, wrap=460):
+            ctk.CTkLabel(settings_card, text=text, anchor="w", justify="left", wraplength=wrap,
+                         font=(font_caption if caption else font_body),
+                         text_color=(muted if caption else None)).grid(
+                row=snext(), column=0, sticky="w", padx=pad, pady=(2, 2))
+
+        def sentry(var_value, placeholder=""):
+            e = ctk.CTkEntry(settings_card, placeholder_text=placeholder, font=font_body)
+            if var_value:
+                e.insert(0, str(var_value))
+            e.grid(row=snext(), column=0, sticky="ew", padx=pad, pady=(0, 4))
+            return e
+
+        def sbutton(text, command, kind="primary", width=None):
+            styles = {
+                "primary": dict(fg_color=None, hover_color=None),
+                "ghost": dict(fg_color=("gray70", "gray30"), hover_color=("gray60", "gray35")),
+                "danger": dict(fg_color=("#c42b1c", "#a3261a"), hover_color=("#a3261a", "#8a1f15")),
+            }
+            st = styles.get(kind, styles["primary"])
+            kw = {}
+            if width is not None:
+                kw["width"] = width
+            b = ctk.CTkButton(settings_card, text=text, command=command, font=font_body, **kw,
+                              **{k: v for k, v in st.items() if v is not None})
+            b.grid(row=snext(), column=0, sticky="ew", padx=pad, pady=3)
+            return b
+
+        def sbuttons(specs):
+            holder = ctk.CTkFrame(settings_card, fg_color="transparent")
+            holder.grid(row=snext(), column=0, sticky="ew", padx=pad, pady=(4, 4))
+            holder.grid_columnconfigure(tuple(range(len(specs))), weight=1)
+            for i, (text, command, kind) in enumerate(specs):
+                styles = {
+                    "primary": dict(fg_color=None, hover_color=None),
+                    "ghost": dict(fg_color=("gray70", "gray30"), hover_color=("gray60", "gray35")),
+                    "danger": dict(fg_color=("#c42b1c", "#a3261a"), hover_color=("#a3261a", "#8a1f15")),
+                }
+                st = styles.get(kind, styles["primary"])
+                ctk.CTkButton(holder, text=text, command=command, font=font_body,
+                              **{k: v for k, v in st.items() if v is not None}).grid(
+                    row=0, column=i, padx=2, sticky="ew")
+
+        # ---- タイトル ----
+        ctk.CTkLabel(settings_card, text=app.tr("section.settings"), font=font_title, anchor="w").grid(
+            row=snext(), column=0, sticky="w", padx=pad, pady=(pad, 4))
+
+        # ---- 基本（Discord）----
+        ssection("Discord")
         self.auto_update_var = tk.BooleanVar(value=app.state.auto_update)
-        ctk.CTkSwitch(settings_card, text=app.tr("setting.auto_update"), variable=self.auto_update_var,
-                      command=self._on_toggle_auto_update).grid(row=1, column=0, sticky="w", padx=pad, pady=4)
+        sswitch(app.tr("setting.auto_update"), self.auto_update_var, self._on_toggle_auto_update)
 
-        self.autostart_var = tk.BooleanVar(value=app.state.autostart)
-        ctk.CTkSwitch(settings_card, text=app.tr("setting.autostart"), variable=self.autostart_var,
-                      command=self._on_toggle_autostart).grid(row=2, column=0, sticky="w", padx=pad, pady=4)
-        self.topmost_var = tk.BooleanVar(value=app.config.always_on_top)
-        ctk.CTkSwitch(settings_card, text="常に最前面に表示", variable=self.topmost_var,
-                      command=self._on_toggle_topmost).grid(row=3, column=0, sticky="w", padx=pad, pady=4)
-        self.autoadjust_var = tk.BooleanVar(value=app.config.auto_adjust)
-        ctk.CTkSwitch(settings_card, text="自動調整（ウィンドウ追従）", variable=self.autoadjust_var,
-                      command=self._on_toggle_autoadjust).grid(row=4, column=0, sticky="w", padx=pad, pady=4)
-
-        ctk.CTkLabel(settings_card, text=app.tr("setting.discord_client_id"), anchor="w").grid(row=3, column=0, sticky="w", padx=pad, pady=(8, 2))
-        self.client_id_entry = ctk.CTkEntry(settings_card, placeholder_text="123456789012345678")
+        slabel(app.tr("setting.discord_client_id"))
+        self.client_id_entry = ctk.CTkEntry(
+            settings_card, placeholder_text="あなたの Discord Application ID（数値18桁。開発者のIDは不可）",
+            font=font_body)
         self.client_id_entry.insert(0, app.config.discord_client_id)
-        self.client_id_entry.grid(row=4, column=0, sticky="ew", padx=pad)
-        ctk.CTkLabel(settings_card, text=app.tr("setting.discord_client_id_hint"), text_color=("gray45", "gray55"),
-                     font=ctk.CTkFont(size=11), anchor="w", justify="left", wraplength=460).grid(row=5, column=0, sticky="w", padx=pad, pady=(2, 4))
+        self.client_id_entry.grid(row=snext(), column=0, sticky="ew", padx=pad, pady=(0, 4))
+        slabel(app.tr("setting.discord_client_id_hint"), caption=True)
 
-        ctk.CTkLabel(settings_card, text=app.tr("setting.artwork_asset_key"), anchor="w").grid(row=6, column=0, sticky="w", padx=pad, pady=(4, 2))
-        self.artwork_key_entry = ctk.CTkEntry(settings_card, placeholder_text="music")
-        self.artwork_key_entry.insert(0, app.config.artwork_asset_key)
-        self.artwork_key_entry.grid(row=7, column=0, sticky="ew", padx=pad, pady=(0, 4))
+        slabel(app.tr("setting.artwork_asset_key"))
+        self.artwork_key_entry = sentry(app.config.artwork_asset_key, placeholder="music")
+        sbuttons([(app.tr("button.save"), self._on_save_settings, "primary"),
+                  (app.tr("button.reconnect"), app.reconnect_discord, "ghost")])
 
-        # ボタン
-        # 追加: 通知 / 言語 / テーマ / キャッシュ
-        self.notify_var = tk.BooleanVar(value=app.config.notify_on_track_change)
-        ctk.CTkSwitch(settings_card, text="曲の変化を通知", variable=self.notify_var,
-                      command=lambda: app.set_notify_on_track_change(bool(self.notify_var.get()))).grid(row=8, column=0, sticky="w", padx=pad, pady=4)
-        row = ctk.CTkFrame(settings_card, fg_color="transparent"); row.grid(row=9, column=0, sticky="ew", padx=pad, pady=2); row.grid_columnconfigure((0,1,2), weight=1)
-        ctk.CTkOptionMenu(row, values=["ja","en"], command=app.set_language, variable=tk.StringVar(value=app._lang)).grid(row=0, column=0, padx=2, sticky="ew")
-        ctk.CTkLabel(settings_card, text="言語変更は再起動が必要です", text_color=("gray45", "gray55"), font=ctk.CTkFont(size=11)).grid(row=10, column=0, sticky="w", padx=pad, pady=(0, 2))
-        ctk.CTkOptionMenu(row, values=["system","light","dark"], command=app.set_theme, variable=tk.StringVar(value=app.config.theme)).grid(row=0, column=1, padx=2, sticky="ew")
-        ctk.CTkButton(row, text="キャッシュ消去", command=lambda: app.clear_artwork_cache(), fg_color=("gray70","gray30"), hover_color=("gray60","gray35")).grid(row=0, column=2, padx=2, sticky="ew")
-        btns = ctk.CTkFrame(settings_card, fg_color="transparent")
-        btns.grid(row=11, column=0, sticky="ew", padx=pad, pady=(8, pad))
-        btns.grid_columnconfigure((0, 1, 2, 3), weight=1)
-        ctk.CTkButton(btns, text=app.tr("button.save"), command=self._on_save_settings).grid(row=0, column=0, padx=2, sticky="ew")
-        ctk.CTkButton(btns, text=app.tr("button.refresh"), command=app.refresh_now,
-                      fg_color=("gray70", "gray30"), hover_color=("gray60", "gray35")).grid(row=0, column=1, padx=2, sticky="ew")
-        ctk.CTkButton(btns, text=app.tr("button.reconnect"), command=app.reconnect_discord,
-                      fg_color=("gray70", "gray30"), hover_color=("gray60", "gray35")).grid(row=0, column=2, padx=2, sticky="ew")
-        ctk.CTkButton(btns, text=app.tr("button.quit"), command=self.quit,
-                      fg_color=("#c42b1c", "#a3261a"), hover_color=("#a3261a", "#8a1f15")).grid(row=0, column=3, padx=2, sticky="ew")
-        ctk.CTkButton(settings_card, text=app.tr("button.mini_player"),
-                      command=lambda: app._toggle_mini_player(),
-                      fg_color=("gray70", "gray30"), hover_color=("gray60", "gray35")).grid(
-            row=18, column=0, sticky="ew", padx=pad, pady=(4, 2))
-
-        # ---- プライバシー / アプリ自動更新 ----
+        # ---- プライバシー / 音楽 ----
+        ssection("プライバシー")
         self.music_only_var = tk.BooleanVar(value=app.config.music_only)
-        ctk.CTkSwitch(settings_card, text="音楽のみ共有（動画のタイトルは送らない）",
-                      variable=self.music_only_var, command=self._on_toggle_music_only).grid(
-            row=20, column=0, sticky="w", padx=pad, pady=4)
-        self.app_update_var = tk.BooleanVar(value=app.config.app_update_enabled)
-        ctk.CTkSwitch(settings_card, text="最新版を自動確認（GitHub Releases）",
-                      variable=self.app_update_var, command=self._on_toggle_app_update).grid(
-            row=21, column=0, sticky="w", padx=pad, pady=4)
-        self.update_auto_var = tk.BooleanVar(value=app.config.update_auto_install)
-        ctk.CTkSwitch(settings_card, text="見つかったら自動更新して再起動",
-                      variable=self.update_auto_var, command=self._on_toggle_update_auto).grid(
-            row=22, column=0, sticky="w", padx=pad, pady=4)
-        ctk.CTkLabel(settings_card, text="更新先リポジトリ（owner/repo）", anchor="w").grid(
-            row=23, column=0, sticky="w", padx=pad, pady=(6, 2))
-        self.update_repo_entry = ctk.CTkEntry(settings_card, placeholder_text="MediaPresence/MediaPresence.github.io")
-        self.update_repo_entry.insert(0, app.config.update_repo)
-        self.update_repo_entry.grid(row=24, column=0, sticky="ew", padx=pad)
-        ctk.CTkButton(settings_card, text="リポジトリを保存", command=self._save_update_repo,
-                      fg_color=("gray70", "gray30"), hover_color=("gray60", "gray35")).grid(
-            row=25, column=0, sticky="ew", padx=pad, pady=4)
-        self.update_status_label = ctk.CTkLabel(settings_card, text="", anchor="w",
-                                                text_color=("gray45", "gray55"))
-        self.update_status_label.grid(row=26, column=0, sticky="w", padx=pad)
-        upd_btns = ctk.CTkFrame(settings_card, fg_color="transparent")
-        upd_btns.grid(row=27, column=0, sticky="ew", padx=pad, pady=(4, pad))
-        upd_btns.grid_columnconfigure((0, 1), weight=1)
-        ctk.CTkButton(upd_btns, text="今すぐ確認", command=app.check_update_now,
-                      fg_color=("gray70", "gray30"), hover_color=("gray60", "gray35")).grid(
-            row=0, column=0, padx=2, sticky="ew")
-        ctk.CTkButton(upd_btns, text="更新を適用して再起動", command=app.apply_update_now,
-                      fg_color=("gray70", "gray30"), hover_color=("gray60", "gray35")).grid(
-            row=0, column=1, padx=2, sticky="ew")
-        ctk.CTkLabel(settings_card, text="※ 自動確認/自動更新は外部通信します（規定OFF）",
-                     text_color=("gray45", "gray55"), font=ctk.CTkFont(size=11), anchor="w").grid(
-            row=28, column=0, sticky="w", padx=pad, pady=(0, 4))
+        sswitch("音楽のみ共有（動画のタイトルは送らない）", self.music_only_var, self._on_toggle_music_only)
+        self.notify_var = tk.BooleanVar(value=app.config.notify_on_track_change)
+        sswitch("曲の変化を通知", self.notify_var,
+                lambda: app.set_notify_on_track_change(bool(self.notify_var.get())))
 
-        # 言語ヒント
-        ctk.CTkLabel(settings_card, text=app.tr("player.preferred_hint"), text_color=("gray45", "gray55"),
-                     font=ctk.CTkFont(size=11)).grid(row=12, column=0, sticky="w", padx=pad, pady=(0, pad))
-        # カスタム表示テンプレート / 設定のエクスポート・インポート
-        ctk.CTkLabel(settings_card, text="表示テンプレート details", anchor="w").grid(row=13, column=0, sticky="w", padx=pad, pady=(4, 2))
-        self.details_tpl = ctk.CTkEntry(settings_card, placeholder_text="{title} - {artist} [{n}/{total}]")
-        self.details_tpl.insert(0, app.config.details_template)
-        self.details_tpl.grid(row=14, column=0, sticky="ew", padx=pad)
-        ctk.CTkLabel(settings_card, text="表示テンプレート state", anchor="w").grid(row=15, column=0, sticky="w", padx=pad, pady=(4, 2))
-        self.state_tpl = ctk.CTkEntry(settings_card, placeholder_text="{album} {position}/{duration}")
-        self.state_tpl.insert(0, app.config.state_template)
-        self.state_tpl.grid(row=16, column=0, sticky="ew", padx=pad)
-        iorow = ctk.CTkFrame(settings_card, fg_color="transparent")
-        iorow.grid(row=17, column=0, sticky="ew", padx=pad, pady=(8, 2))
-        iorow.grid_columnconfigure((0, 1), weight=1)
-        ctk.CTkButton(iorow, text="設定を書き出す", command=self._export_cfg, fg_color=("gray70", "gray30"), hover_color=("gray60", "gray35")).grid(row=0, column=0, padx=2, sticky="ew")
-        ctk.CTkButton(iorow, text="設定を読み込む", command=self._import_cfg, fg_color=("gray70", "gray30"), hover_color=("gray60", "gray35")).grid(row=0, column=1, padx=2, sticky="ew")
+        # ---- 表示テンプレート ----
+        ssection("表示テンプレート")
+        slabel("details（曲名行）")
+        self.details_tpl = sentry(app.config.details_template, placeholder="{title} - {artist} [{n}/{total}]")
+        slabel("state（2行目）")
+        self.state_tpl = sentry(app.config.state_template, placeholder="{album} {position}/{duration}")
+        slabel(app.tr("player.preferred_hint"), caption=True)
+        sbuttons([("設定を書き出す", self._export_cfg, "ghost"), ("設定を読み込む", self._import_cfg, "ghost")])
+        sbutton("保存", self._on_save_settings)
+
+        # ---- アプリ本体の自動更新（裏で自動）----
+        ssection("アップデート（バックグラウンド自動）")
+        self.app_update_var = tk.BooleanVar(value=app.config.app_update_enabled)
+        sswitch("最新版を自動確認（GitHub Releases）", self.app_update_var, self._on_toggle_app_update)
+        self.update_auto_var = tk.BooleanVar(value=app.config.update_auto_install)
+        sswitch("見つかったら自動更新して再起動", self.update_auto_var, self._on_toggle_update_auto)
+        slabel("更新先リポジトリ（owner/repo）")
+        self.update_repo_entry = sentry(app.config.update_repo, placeholder="MediaPresence/MediaPresence.github.io")
+        sbutton("リポジトリを保存", self._save_update_repo, kind="ghost")
+        self.update_status_label = ctk.CTkLabel(settings_card, text="", anchor="w", text_color=muted, font=font_caption)
+        self.update_status_label.grid(row=snext(), column=0, sticky="w", padx=pad)
+        sbuttons([("今すぐ確認", app.check_update_now, "ghost"), ("更新を適用して再起動", app.apply_update_now, "ghost")])
+        slabel("※ 更新確認は裏で自動実行します。確認・更新は外部通信します。", caption=True)
+
+        # ---- 外観・動作 ----
+        ssection("外観・動作")
+        self.topmost_var = tk.BooleanVar(value=app.config.always_on_top)
+        sswitch("常に最前面に表示", self.topmost_var, self._on_toggle_topmost)
+        self.autoadjust_var = tk.BooleanVar(value=app.config.auto_adjust)
+        sswitch("自動調整（ウィンドウ追従）", self.autoadjust_var, self._on_toggle_autoadjust)
+        self.autostart_var = tk.BooleanVar(value=app.state.autostart)
+        sswitch(app.tr("setting.autostart"), self.autostart_var, self._on_toggle_autostart)
+
+        langrow = ctk.CTkFrame(settings_card, fg_color="transparent")
+        langrow.grid(row=snext(), column=0, sticky="ew", padx=pad, pady=3)
+        langrow.grid_columnconfigure((0, 1, 2), weight=1)
+        ctk.CTkOptionMenu(langrow, values=["ja", "en"], command=app.set_language,
+                          variable=tk.StringVar(value=app._lang), font=font_body).grid(
+            row=0, column=0, padx=2, sticky="ew")
+        ctk.CTkOptionMenu(langrow, values=["system", "light", "dark"], command=app.set_theme,
+                          variable=tk.StringVar(value=app.config.theme), font=font_body).grid(
+            row=0, column=1, padx=2, sticky="ew")
+        ctk.CTkButton(langrow, text="キャッシュ消去", command=lambda: app.clear_artwork_cache(),
+                      fg_color=("gray70", "gray30"), hover_color=("gray60", "gray35"), font=font_body).grid(
+            row=0, column=2, padx=2, sticky="ew")
+        slabel("言語変更は再起動が必要です", caption=True)
+        sbutton(app.tr("button.mini_player"), lambda: app._toggle_mini_player(), kind="ghost")
+
+        # ---- 操作 ----
+        ssection("操作")
+        sbuttons([(app.tr("button.refresh"), app.refresh_now, "ghost"),
+                  (app.tr("button.quit"), self.quit, "danger")])
 
         # ---- 追加機能（ホットキー / 歌詞 / 履歴） ----
         extras = ctk.CTkFrame(settings_body, corner_radius=12)
@@ -921,7 +967,20 @@ class _MainWindow:
         self.app._notify()
 
     def _on_save_settings(self) -> None:
-        self.app.set_discord_client_id(self.client_id_entry.get().strip())
+        # Application ID: 空/開発者のままは保存できない（帰れないようにする）。
+        cid = self.client_id_entry.get().strip()
+        try:
+            self.app.set_discord_client_id(cid)
+        except ValueError as exc:
+            try:
+                from tkinter import messagebox
+                messagebox.showerror("Application ID", str(exc))
+            except Exception:  # noqa: BLE001
+                pass
+            # 入力欄を有効な値に戻さず、保存を中断して帰らせない
+            self.tabview.set("設定")
+            self.client_id_entry.focus_set()
+            return
         self.app.set_artwork_asset_key(self.artwork_key_entry.get().strip())
         self.app.config.details_template = self.details_tpl.get().strip()
         self.app.config.state_template = self.state_tpl.get().strip()
